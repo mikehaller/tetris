@@ -134,7 +134,7 @@ class GameEngineTest {
 
 	@Test
 	void initialPenaltiesApplyUntilTheFirstGameOver() {
-		Penalties initial = Penalties.parse("-3.73,-2.31,3.60,2.33,1.63,-1.00,-1.00");
+		Penalties initial = Penalties.parse("-3.73,-2.31,3.60,2.33,1.63,-1.00,-1.00,-0.50,-0.50");
 		GameEngine engine = iPieceEngine(new RandomBagQueue(new java.util.Random(1L)), initial);
 
 		assertEquals(initial.toCsv(), engine.getPenalties().toCsv());
@@ -146,6 +146,32 @@ class GameEngineTest {
 		engine.hardDrop();
 
 		assertEquals(1, engine.getGamesOver());
+	}
+
+	@Test
+	void lookaheadStillCompletesARow() {
+		GameEngine engine = iPieceEngine();
+		for (int x = 0; x < 6; x++) {
+			engine.getBoard().lockBlock(x, Board.FIELD_HEIGHT - 1, 0, 0);
+		}
+		engine.setLookahead(1);
+
+		engine.playAutoTurn();
+
+		assertEquals(1, engine.getLookahead());
+		assertEquals(1, engine.getTotalLines());
+	}
+
+	@Test
+	void lookaheadRunsOnBusyBoards() {
+		GameEngine engine = new GameEngine();
+		engine.setLookahead(2);
+
+		for (int i = 0; i < 30; i++) {
+			engine.playAutoTurn();
+		}
+
+		assertEquals(30, engine.getPiecesPlaced());
 	}
 
 	@Test

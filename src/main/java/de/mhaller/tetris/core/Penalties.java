@@ -25,6 +25,10 @@ public class Penalties {
 	public float highY = 2.33f;
 	public float boardmass = 1.63f;
 
+	/** New features (issue #3): surface unevenness and covered wells. */
+	public float bumpiness = -0.5f;
+	public float wellSum = -0.5f;
+
 	public Penalties() {
 	}
 
@@ -43,28 +47,35 @@ public class Penalties {
 		this.newHoles = newHoles;
 	}
 
+	public Penalties(float holes, float height, float completedRows, float highY, float boardmass,
+			float holesBelow, float newHoles, float bumpiness, float wellSum) {
+		this(holes, height, completedRows, highY, boardmass, holesBelow, newHoles);
+		this.bumpiness = bumpiness;
+		this.wellSum = wellSum;
+	}
+
 	/** Seed the genetic operator RNG for reproducible runs. */
 	public static void setRandomSeed(long seed) {
 		random = new Random(seed);
 	}
 
-	/** Weights as CSV, in the order holes,height,completedRows,highY,boardmass,holesBelow,newHoles. */
+	/** Weights as CSV, in the order holes,height,completedRows,highY,boardmass,holesBelow,newHoles,bumpiness,wellSum. */
 	public String toCsv() {
-		return String.format("%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f", holes, height, completedRows, highY, boardmass,
-				holesBelow, newHoles);
+		return String.format("%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f", holes, height, completedRows, highY,
+				boardmass, holesBelow, newHoles, bumpiness, wellSum);
 	}
 
 	/** Parse {@link #toCsv()} output. */
 	public static Penalties parse(String csv) {
 		String[] parts = csv.split(",");
-		if (parts.length != 7) {
-			throw new IllegalArgumentException("Expected 7 comma-separated weights: " + csv);
+		if (parts.length != 9) {
+			throw new IllegalArgumentException("Expected 9 comma-separated weights: " + csv);
 		}
-		float[] w = new float[7];
-		for (int i = 0; i < 7; i++) {
+		float[] w = new float[9];
+		for (int i = 0; i < 9; i++) {
 			w[i] = Float.parseFloat(parts[i].trim());
 		}
-		return new Penalties(w[0], w[1], w[2], w[3], w[4], w[5], w[6]);
+		return new Penalties(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8]);
 	}
 
 	private void generative(List<Run> runs) {
@@ -84,6 +95,8 @@ public class Penalties {
 			boardmass = random.nextBoolean() ? first.boardmass : second.boardmass;
 			holesBelow = random.nextBoolean() ? first.holesBelow : second.holesBelow;
 			newHoles = random.nextBoolean() ? first.newHoles : second.newHoles;
+			bumpiness = random.nextBoolean() ? first.bumpiness : second.bumpiness;
+			wellSum = random.nextBoolean() ? first.wellSum : second.wellSum;
 		}
 
 		if (random.nextBoolean()) {
@@ -108,12 +121,19 @@ public class Penalties {
 		if (random.nextBoolean()) {
 			newHoles += random.nextFloat();
 		}
+		if (random.nextBoolean()) {
+			bumpiness -= random.nextFloat();
+		}
+		if (random.nextBoolean()) {
+			wellSum -= random.nextFloat();
+		}
 	}
 
 	@Override
 	public String toString() {
 		return String.format(
-				"[Holes:%.2f Height:%.2f Completion:%.2f HighY:%.2f Boardmass:%.2f HolesBelow:%.2f NewHoles:%.2f]",
-				holes, height, completedRows, highY, boardmass, holesBelow, newHoles);
+				"[Holes:%.2f Height:%.2f Completion:%.2f HighY:%.2f Boardmass:%.2f HolesBelow:%.2f NewHoles:%.2f"
+						+ " Bumpiness:%.2f WellSum:%.2f]",
+				holes, height, completedRows, highY, boardmass, holesBelow, newHoles, bumpiness, wellSum);
 	}
 }

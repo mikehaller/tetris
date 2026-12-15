@@ -108,6 +108,16 @@ public class Board {
 		recalculateHasAt();
 	}
 
+	/** Deep copy with independent block objects (row shifts must not leak). */
+	public Board copy() {
+		Board copy = new Board();
+		for (TBlock block : settledBlocks) {
+			copy.settledBlocks.add(new TBlock(block));
+		}
+		copy.recalculateHasAt();
+		return copy;
+	}
+
 	/**
 	 * Remove all completed rows (shifting everything above them down) and
 	 * return how many rows were destroyed.

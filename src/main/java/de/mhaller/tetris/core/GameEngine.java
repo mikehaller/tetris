@@ -19,7 +19,13 @@ public class GameEngine {
 
 	public static final float INITIAL_TIMEOUT_MS = 1000.0f;
 
+	/** Pair lookahead: how many top candidates get a next-piece simulation. */
+	private static final int LOOKAHEAD_CANDIDATES = 5;
+	/** Discount factor for the simulated next-piece score. */
+	private static final float NEXT_PIECE_WEIGHT = 0.25f;
+
 	private final TetrisQueue queue;
+	private int lookahead;
 
 	private final List<Run> runs = new ArrayList<Run>();
 
@@ -235,6 +241,49 @@ public class GameEngine {
 
 	/** Evaluate every reachable placement and return the highest-scoring one. */
 	public Statistics calculateBestStrategy() {
+		return calculateBestStrategy(lookahead);
+	}
+
+	/**
+	 * Best placement, optionally with one-ply pair lookahead: the top
+	 * {@link #LOOKAHEAD_CANDIDATES} candidates by base score are replayed on a
+	 * board copy, the next piece is placed with the base strategy on the
+	 * result and the candidate score is discounted by that follow-up score
+	 * ({@link #NEXT_PIECE_WEIGHT}). {@code lookahead <= 0} disables it.
+	 */
+	public Statistics calculateBestStrategy(int lookahead) {
+		List<Statistics> allStats = evaluateAll(piece, board);
+		if (lookahead <= 0 || allStats.size() <= LOOKAHEAD_CANDIDATES) {
+			return allStats.get(0);
+		}
+
+		int[] nextPieces = queue.lookAhead(1);
+		Statistics best = null;
+		float bestScore = Float.NEGATIVE_INFINITY;
+		for (int i = 0; i < LOOKAHEAD_CANDIDATES; i++) {
+			Statistics candidate = allStats.get(i);
+			Board copy = board.copy();
+			TPiece placed = replayPlacement(candidate);
+			copy.dropNoFreeze(placed);
+			copy.freeze(placed);
+			copy.checkForCompletedRows();
+
+			float score = candidate.getScore();
+			TPiece nextPiece = Tetrominos.create(nextPieces[0], Math.min(Board.FIELD_WIDTH / 2 - 2,
+					Board.FIELD_WIDTH - 4), 0);
+			if (copy.hasSpaceFor(nextPiece)) {
+				score += NEXT_PIECE_WEIGHT * evaluateAll(nextPiece, copy).get(0).getScore();
+			}
+			if (score > bestScore) {
+				bestScore = score;
+				best = candidate;
+			}
+		}
+		return best;
+	}
+
+	/** All reachable placements of the given piece, sorted by score (best first). */
+	private List<Statistics> evaluateAll(TPiece piece, Board board) {
 		List<Statistics> allStats = new ArrayList<Statistics>();
 		for (int move = -1 * Board.FIELD_WIDTH; move < Board.FIELD_WIDTH; move++) {
 			for (int i = 0; i < 4; i++) {
@@ -271,8 +320,30 @@ public class GameEngine {
 		}
 
 		Collections.sort(allStats, new Comparators.ScoreComparator());
+		return allStats;
+	}
 
-		return allStats.get(0);
+	/** Recreate a candidate placement (rotation + wall-clamped move) from its Statistics. */
+	private TPiece replayPlacement(Statistics best) {
+		TPiece sim = new TPiece(piece);
+		for (int j = 0; j < best.getRotation(); j++) {
+			sim = sim.rotateClockwise();
+		}
+		int move = best.getMove();
+		if (move < 0) {
+			for (int l = move; l < 0; l++) {
+				if (board.canMoveLeft(sim)) {
+					sim.moveLeft();
+				}
+			}
+		} else if (move > 0) {
+			for (int r = 0; r < move; r++) {
+				if (board.canMoveRight(sim)) {
+					sim.moveRight();
+				}
+			}
+		}
+		return sim;
 	}
 
 	/** Rotate/shift the current piece into the given candidate placement. */
@@ -316,6 +387,15 @@ public class GameEngine {
 
 	public void makeMoreDifficult() {
 		timeout = timeout * 0.95f;
+	}
+
+	/** 0 = base one-ply strategy; >= 1 enables pair lookahead (issue #3). */
+	public void setLookahead(int lookahead) {
+		this.lookahead = lookahead;
+	}
+
+	public int getLookahead() {
+		return lookahead;
 	}
 
 	// ------------------------------------------------------------ accessors

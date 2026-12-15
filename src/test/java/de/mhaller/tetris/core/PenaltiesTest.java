@@ -24,6 +24,8 @@ class PenaltiesTest {
 		assertTrue(inRangeAbove(penalties.completedRows, 3.60f));
 		assertTrue(inRangeAbove(penalties.highY, 2.33f));
 		assertTrue(inRangeAbove(penalties.boardmass, 1.63f));
+		assertTrue(inRangeBelow(penalties.bumpiness, -0.5f));
+		assertTrue(inRangeBelow(penalties.wellSum, -0.5f));
 	}
 
 	@Test

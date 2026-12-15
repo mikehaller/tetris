@@ -53,6 +53,8 @@ class StatisticsTest {
 		penalties.highY = 0;
 		penalties.holesBelow = 0;
 		penalties.newHoles = 0;
+		penalties.bumpiness = 0;
+		penalties.wellSum = 0;
 
 		Board board = new Board();
 		for (int x = 0; x < 8; x++) {
@@ -86,6 +88,24 @@ class StatisticsTest {
 
 		assertTrue(scoreWithHoles < scoreWithoutHoles,
 				"holes should reduce the score with a negative weight");
+	}
+
+	@Test
+	void bumpinessAndWellSumFeatures() {
+		// Heights per column: a 1-wide well of depth 4 between two towers.
+		int[] heights = { 5, 1, 5, 0, 0, 0, 0, 0, 0, 0 };
+
+		assertEquals(13, Statistics.calculateBumpiness(heights)); // |5-1| + |1-5| + |5-0|
+		assertEquals(4, Statistics.calculateWellSum(heights)); // min(5,5) - 1
+
+		// Flat board: no bumpiness, no wells.
+		int[] flat = new int[10];
+		assertEquals(0, Statistics.calculateBumpiness(flat));
+		assertEquals(0, Statistics.calculateWellSum(flat));
+
+		// Edge columns are never covered.
+		int[] edges = { 9, 0, 0, 0, 0, 0, 0, 0, 0, 3 };
+		assertEquals(0, Statistics.calculateWellSum(edges));
 	}
 
 	@Test

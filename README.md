@@ -21,8 +21,15 @@ mvn package     # build target/tetris-1.0.0-SNAPSHOT.jar
 java -jar target/tetris-1.0.0-SNAPSHOT.jar
 # or: mvn exec:java
 # options: --games N (0 = unlimited), --timeout SECONDS (0 = off),
-#          --max-pieces N (0 = unlimited), --verbose, --legacy-demo
+#          --max-pieces N (0 = unlimited), --verbose, --legacy-demo,
+#          --seed N, --weights CSV, --lookahead N
 ```
+
+The evaluator scores placements with holes, height, completed rows, high-Y,
+holes-below, new holes plus bumpiness and covered-well depth (weights in
+`Penalties`, tunable via `--weights`); `--lookahead 1` adds a next-piece
+simulation for the top candidates. `scripts/param-search.py` breeds penalty
+weights across parallel lineages.
 
 The legacy Slick GUI (`src/de/mhaller/tetris/Tetris.java`) and the module
 music player (`ModPlayer.java`, needs the unavailable JModPlayer library)
@@ -48,9 +55,11 @@ What the video shows (frame analysis, recording dated 2010-08-12):
 - The pace (36→41 games across ~90s of recording) is far above real-time
   demo speed, so the recording is sped up or cut.
 
-For comparison, a 10-minute headless run of the current core
-(2026-12, ~576k pieces, ~11.3k games) reached **level 4** at most, with a
-best single run of **13 lines**. Differences vs. the 2010 recording:
+For comparison, a 10-minute headless run of the pre-2026 core
+(~576k pieces, ~11.3k games) reached **level 4** at most, with a best
+single run of **13 lines**; with the upgraded evaluator (bumpiness/well
+features, issue #3) 60-second runs already reach levels 5-9 with best runs
+of 20-32 lines. Differences vs. the 2010 recording:
 untuned RNG, and the legacy GUI's demo mode applied the best strategy twice
 per piece (once at spawn, once per gravity tick) while the headless
 simulator applies it once — plus the recording covered an unknown, likely

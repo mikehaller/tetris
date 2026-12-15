@@ -28,6 +28,7 @@ public final class HeadlessSimulator {
 		boolean legacyDemo = false;
 		long seed = -1; // -1 = unspecified (non-deterministic)
 		Penalties initialPenalties = null;
+		int lookahead = 0;
 
 		for (int i = 0; i < args.length; i++) {
 			switch (args[i]) {
@@ -46,6 +47,9 @@ public final class HeadlessSimulator {
 			case "--weights":
 				initialPenalties = Penalties.parse(args[++i]);
 				break;
+			case "--lookahead":
+				lookahead = Integer.parseInt(args[++i]);
+				break;
 			case "--verbose":
 				verbose = true;
 				break;
@@ -63,8 +67,8 @@ public final class HeadlessSimulator {
 				System.exit(2);
 			}
 		}
-		if (games < 0 || timeoutSeconds < 0 || maxPieces < 0) {
-			System.err.println("--games, --max-pieces and --timeout must be >= 0");
+		if (games < 0 || timeoutSeconds < 0 || maxPieces < 0 || lookahead < 0) {
+			System.err.println("--games, --max-pieces, --timeout and --lookahead must be >= 0");
 			System.exit(2);
 		}
 		if (seed >= 0) {
@@ -75,6 +79,7 @@ public final class HeadlessSimulator {
 
 		GameEngine engine = new GameEngine(new RandomBagQueue(seed >= 0 ? new java.util.Random(seed)
 				: new java.util.Random()), initialPenalties);
+		engine.setLookahead(lookahead);
 		long startNanos = System.nanoTime();
 		long deadlineNanos = timeoutSeconds > 0 ? startNanos + (long) (timeoutSeconds * 1e9) : Long.MAX_VALUE;
 		long pieces = 0;
@@ -150,7 +155,7 @@ public final class HeadlessSimulator {
 
 	private static void usage() {
 		System.out
-				.println("Usage: java -jar tetris.jar [--games N] [--timeout SECONDS] [--max-pieces N] [--verbose] [--legacy-demo] [--seed N] [--weights CSV]");
+				.println("Usage: java -jar tetris.jar [--games N] [--timeout SECONDS] [--max-pieces N] [--verbose] [--legacy-demo] [--seed N] [--weights CSV] [--lookahead N]");
 		System.out.println("  --games N        number of finished games to simulate, 0 = unlimited (default 100)");
 		System.out.println("  --timeout SECS   stop after this many seconds, 0 = no timeout (default 600)");
 		System.out.println("  --max-pieces N   cap on total pieces placed, 0 = unlimited (default 0)");
@@ -159,6 +164,10 @@ public final class HeadlessSimulator {
 				.println("  --legacy-demo    replicate the 2010 GUI demo mode (best strategy applied twice per piece)");
 		System.out.println("  --seed N         seed piece RNG and penalty evolution (reproducible runs)");
 		System.out.println(
-				"  --weights CSV    initial penalties: holes,height,completedRows,highY,boardmass,holesBelow,newHoles");
+				"  --weights CSV    initial penalties: holes,height,completedRows,highY,boardmass,"
+						+ "holesBelow,newHoles,bumpiness,wellSum");
+		System.out
+				.println("  --lookahead N    pair lookahead: simulate the next piece for the top candidates"
+						+ " (0 = off, default 0)");
 	}
 }

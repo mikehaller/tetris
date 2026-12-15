@@ -24,6 +24,8 @@ public class Statistics {
 	private final int _numberOfHolesBelowTile;
 	private final int _numberOfNewHoles;
 	private final int _height;
+	private final int _bumpiness;
+	private final int _wellSum;
 
 	private final boolean[][] hasAt = new boolean[Board.FIELD_HEIGHT][Board.FIELD_WIDTH];
 
@@ -50,6 +52,7 @@ public class Statistics {
 		int holes = 0;
 		int boardMass = 0;
 		int height = 0;
+		int[] columnHeights = new int[Board.FIELD_WIDTH];
 		for (int column = 0; column < Board.FIELD_WIDTH; column++) {
 			int startRow = -1;
 			for (int row = 0; row < Board.FIELD_HEIGHT; row++) {
@@ -67,6 +70,7 @@ public class Statistics {
 				}
 				boardMass += row * row * row;
 			}
+			columnHeights[column] = startRow == -1 ? 0 : Board.FIELD_HEIGHT - startRow;
 		}
 
 		_height = height;
@@ -75,6 +79,34 @@ public class Statistics {
 		_completeRows = checkForCompletedRows();
 		_numberOfHolesBelowTile = calculateHolesBelowNewTile();
 		_numberOfNewHoles = holesAfter - holesBefore;
+		_bumpiness = calculateBumpiness(columnHeights);
+		_wellSum = calculateWellSum(columnHeights);
+	}
+
+	/** Sum of absolute height differences between adjacent columns. */
+	static int calculateBumpiness(int[] columnHeights) {
+		int bumpiness = 0;
+		for (int c = 0; c < columnHeights.length - 1; c++) {
+			bumpiness += Math.abs(columnHeights[c] - columnHeights[c + 1]);
+		}
+		return bumpiness;
+	}
+
+	/**
+	 * Number of empty cells covered on both sides ("wells"): for each column,
+	 * the cells above its own surface up to the lower of its two neighbours'
+	 * surfaces are covered by blocks on both sides. Out-of-board neighbours
+	 * never count.
+	 */
+	static int calculateWellSum(int[] columnHeights) {
+		int wells = 0;
+		for (int c = 1; c < columnHeights.length - 1; c++) {
+			int covered = Math.min(columnHeights[c - 1], columnHeights[c + 1]) - columnHeights[c];
+			if (covered > 0) {
+				wells += covered;
+			}
+		}
+		return wells;
 	}
 
 	private int calculateHolesBelowNewTile() {
@@ -117,6 +149,8 @@ public class Statistics {
 		score += penalties.highY * getHighY();
 		score += penalties.holesBelow * getNumberOfHolesBelowTile();
 		score += penalties.newHoles * getNumberOfNewHoles();
+		score += penalties.bumpiness * getBumpiness();
+		score += penalties.wellSum * getWellSum();
 
 		// score += getAlignedment();
 
@@ -152,6 +186,14 @@ public class Statistics {
 
 	public int getHeight() {
 		return _height;
+	}
+
+	public int getBumpiness() {
+		return _bumpiness;
+	}
+
+	public int getWellSum() {
+		return _wellSum;
 	}
 
 	public int getMove() {

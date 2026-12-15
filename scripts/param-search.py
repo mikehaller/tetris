@@ -9,10 +9,12 @@ in de.mhaller.tetris.core.Penalties, but persisting survivors across
 generations.
 
 Weight order (matches Penalties.toCsv/toString):
-    holes, height, completedRows, highY, boardmass, holesBelow, newHoles
+    holes, height, completedRows, highY, boardmass, holesBelow, newHoles,
+    bumpiness, wellSum
 
 Sign conventions for mutation (same as Penalties.generative):
-    holes/height are decremented, completedRows/highY/boardmass incremented,
+    holes/height/bumpiness/wellSum are decremented,
+    completedRows/highY/boardmass incremented,
     holesBelow/newHoles either way.
 
 Example:
@@ -27,10 +29,11 @@ import re
 import subprocess
 import sys
 
-WEIGHT_ORDER = ["holes", "height", "completedRows", "highY", "boardmass", "holesBelow", "newHoles"]
-DEFAULT_WEIGHTS = [-3.73, -2.31, 3.60, 2.33, 1.63, -1.0, -1.0]
+WEIGHT_ORDER = ["holes", "height", "completedRows", "highY", "boardmass", "holesBelow", "newHoles",
+               "bumpiness", "wellSum"]
+DEFAULT_WEIGHTS = [-3.73, -2.31, 3.60, 2.33, 1.63, -1.0, -1.0, -0.5, -0.5]
 # Mutation direction: -1 = decrement, +1 = increment, 0 = either.
-MUTATION_SIGN = [-1, -1, 1, 1, 1, 0, 0]
+MUTATION_SIGN = [-1, -1, 1, 1, 1, 0, 0, -1, -1]
 
 BEST_LINE_RE = re.compile(r"#0:\s+Lines:\s+(\d+)")
 MAX_LEVEL_RE = re.compile(r"Maximum game level reached:\s+(\d+)")
