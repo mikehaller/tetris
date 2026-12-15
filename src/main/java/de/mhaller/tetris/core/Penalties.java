@@ -14,7 +14,7 @@ import java.util.Random;
  */
 public class Penalties {
 
-	private static final Random random = new Random();
+	private static Random random = new Random();
 
 	public float holes = -3.73f;
 	public float height = -2.31f;
@@ -30,6 +30,41 @@ public class Penalties {
 
 	public Penalties(List<Run> runs) {
 		generative(runs);
+	}
+
+	public Penalties(float holes, float height, float completedRows, float highY, float boardmass,
+			float holesBelow, float newHoles) {
+		this.holes = holes;
+		this.height = height;
+		this.completedRows = completedRows;
+		this.highY = highY;
+		this.boardmass = boardmass;
+		this.holesBelow = holesBelow;
+		this.newHoles = newHoles;
+	}
+
+	/** Seed the genetic operator RNG for reproducible runs. */
+	public static void setRandomSeed(long seed) {
+		random = new Random(seed);
+	}
+
+	/** Weights as CSV, in the order holes,height,completedRows,highY,boardmass,holesBelow,newHoles. */
+	public String toCsv() {
+		return String.format("%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f", holes, height, completedRows, highY, boardmass,
+				holesBelow, newHoles);
+	}
+
+	/** Parse {@link #toCsv()} output. */
+	public static Penalties parse(String csv) {
+		String[] parts = csv.split(",");
+		if (parts.length != 7) {
+			throw new IllegalArgumentException("Expected 7 comma-separated weights: " + csv);
+		}
+		float[] w = new float[7];
+		for (int i = 0; i < 7; i++) {
+			w[i] = Float.parseFloat(parts[i].trim());
+		}
+		return new Penalties(w[0], w[1], w[2], w[3], w[4], w[5], w[6]);
 	}
 
 	private void generative(List<Run> runs) {

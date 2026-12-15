@@ -51,6 +51,35 @@ class PenaltiesTest {
 				&& s.contains("Boardmass") && s.contains("HolesBelow") && s.contains("NewHoles"));
 	}
 
+	@Test
+	void csvRoundTrip() {
+		Penalties original = new Penalties(1.5f, -2.5f, 3.5f, 4.5f, 5.5f, -6.5f, 7.5f);
+		Penalties parsed = Penalties.parse(original.toCsv());
+
+		assertEquals(original.holes, parsed.holes, 1e-4f);
+		assertEquals(original.height, parsed.height, 1e-4f);
+		assertEquals(original.completedRows, parsed.completedRows, 1e-4f);
+		assertEquals(original.highY, parsed.highY, 1e-4f);
+		assertEquals(original.boardmass, parsed.boardmass, 1e-4f);
+		assertEquals(original.holesBelow, parsed.holesBelow, 1e-4f);
+		assertEquals(original.newHoles, parsed.newHoles, 1e-4f);
+	}
+
+	@Test
+	void seededEvolutionIsReproducible() {
+		List<Run> runs = new ArrayList<Run>();
+		runs.add(new Run(new Penalties(), 10));
+		runs.add(new Run(new Penalties(), 5));
+
+		Penalties.setRandomSeed(42L);
+		Penalties first = new Penalties(runs);
+		Penalties.setRandomSeed(42L);
+		Penalties second = new Penalties(runs);
+		Penalties.setRandomSeed(System.nanoTime()); // restore non-determinism
+
+		assertEquals(first.toCsv(), second.toCsv());
+	}
+
 	private static boolean inRangeBelow(float value, float base) {
 		return value <= base && value > base - 1.0f;
 	}

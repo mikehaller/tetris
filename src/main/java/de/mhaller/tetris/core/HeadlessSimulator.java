@@ -26,6 +26,8 @@ public final class HeadlessSimulator {
 		double timeoutSeconds = 600; // 10 minutes; 0 = no timeout
 		boolean verbose = false;
 		boolean legacyDemo = false;
+		long seed = -1; // -1 = unspecified (non-deterministic)
+		Penalties initialPenalties = null;
 
 		for (int i = 0; i < args.length; i++) {
 			switch (args[i]) {
@@ -37,6 +39,12 @@ public final class HeadlessSimulator {
 				break;
 			case "--timeout":
 				timeoutSeconds = Double.parseDouble(args[++i]);
+				break;
+			case "--seed":
+				seed = Long.parseLong(args[++i]);
+				break;
+			case "--weights":
+				initialPenalties = Penalties.parse(args[++i]);
 				break;
 			case "--verbose":
 				verbose = true;
@@ -59,8 +67,14 @@ public final class HeadlessSimulator {
 			System.err.println("--games, --max-pieces and --timeout must be >= 0");
 			System.exit(2);
 		}
+		if (seed >= 0) {
+			Penalties.setRandomSeed(seed);
+			System.out.printf("Seed: %d%s%n", seed,
+					initialPenalties == null ? "" : " Initial weights: " + initialPenalties.toCsv());
+		}
 
-		GameEngine engine = new GameEngine();
+		GameEngine engine = new GameEngine(new RandomBagQueue(seed >= 0 ? new java.util.Random(seed)
+				: new java.util.Random()), initialPenalties);
 		long startNanos = System.nanoTime();
 		long deadlineNanos = timeoutSeconds > 0 ? startNanos + (long) (timeoutSeconds * 1e9) : Long.MAX_VALUE;
 		long pieces = 0;
@@ -136,12 +150,15 @@ public final class HeadlessSimulator {
 
 	private static void usage() {
 		System.out
-				.println("Usage: java -jar tetris.jar [--games N] [--timeout SECONDS] [--max-pieces N] [--verbose] [--legacy-demo]");
+				.println("Usage: java -jar tetris.jar [--games N] [--timeout SECONDS] [--max-pieces N] [--verbose] [--legacy-demo] [--seed N] [--weights CSV]");
 		System.out.println("  --games N        number of finished games to simulate, 0 = unlimited (default 100)");
 		System.out.println("  --timeout SECS   stop after this many seconds, 0 = no timeout (default 600)");
 		System.out.println("  --max-pieces N   cap on total pieces placed, 0 = unlimited (default 0)");
 		System.out.println("  --verbose        print a line per placed piece");
 		System.out
 				.println("  --legacy-demo    replicate the 2010 GUI demo mode (best strategy applied twice per piece)");
+		System.out.println("  --seed N         seed piece RNG and penalty evolution (reproducible runs)");
+		System.out.println(
+				"  --weights CSV    initial penalties: holes,height,completedRows,highY,boardmass,holesBelow,newHoles");
 	}
 }

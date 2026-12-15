@@ -3,6 +3,7 @@ package de.mhaller.tetris.core;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Standard 7-bag randomizer: every group of 7 pieces contains each
@@ -13,8 +14,18 @@ import java.util.List;
  */
 public class RandomBagQueue implements TetrisQueue {
 
+	private final Random random;
+
 	private final List<Integer> bag = new ArrayList<Integer>();
 	private boolean first = true;
+
+	public RandomBagQueue() {
+		this(new Random());
+	}
+
+	public RandomBagQueue(Random random) {
+		this.random = random;
+	}
 
 	@Override
 	public int nextPiece() {
@@ -24,7 +35,7 @@ public class RandomBagQueue implements TetrisQueue {
 		if (first) {
 			first = false;
 			while (bag.get(0) == Tetrominos.S || bag.get(0) == Tetrominos.Z) {
-				Collections.shuffle(bag);
+				Collections.shuffle(bag, random);
 			}
 		}
 		return bag.remove(0);
@@ -35,7 +46,7 @@ public class RandomBagQueue implements TetrisQueue {
 		for (int i = 0; i < 7; i++) {
 			newBag.add(Integer.valueOf(i));
 		}
-		Collections.shuffle(newBag);
+		Collections.shuffle(newBag, random);
 		bag.addAll(newBag);
 	}
 

@@ -25,6 +25,10 @@ class GameEngineTest {
 		return new GameEngine(new IFixedQueue());
 	}
 
+	private static GameEngine iPieceEngine(TetrisQueue queue, Penalties penalties) {
+		return new GameEngine(queue, penalties);
+	}
+
 	@Test
 	void spawnsIpieceAtTopCenter() {
 		GameEngine engine = iPieceEngine();
@@ -126,6 +130,22 @@ class GameEngineTest {
 
 		assertEquals(1, engine.getPiecesPlaced());
 		assertEquals(4, engine.getBoard().getSettledBlocks().size());
+	}
+
+	@Test
+	void initialPenaltiesApplyUntilTheFirstGameOver() {
+		Penalties initial = Penalties.parse("-3.73,-2.31,3.60,2.33,1.63,-1.00,-1.00");
+		GameEngine engine = iPieceEngine(new RandomBagQueue(new java.util.Random(1L)), initial);
+
+		assertEquals(initial.toCsv(), engine.getPenalties().toCsv());
+
+		// Block the spawn -> game over -> the run is recorded and evolution takes over.
+		for (int x = 3; x <= 6; x++) {
+			engine.getBoard().lockBlock(x, 1, 0, 0);
+		}
+		engine.hardDrop();
+
+		assertEquals(1, engine.getGamesOver());
 	}
 
 	@Test

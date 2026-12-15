@@ -5,11 +5,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 class RandomBagQueueTest {
+
+	@Test
+	void seededQueuesAreReproducible() {
+		RandomBagQueue a = new RandomBagQueue(new Random(7L));
+		RandomBagQueue b = new RandomBagQueue(new Random(7L));
+
+		for (int i = 0; i < 70; i++) {
+			assertEquals(a.nextPiece(), b.nextPiece(), "piece " + i);
+		}
+	}
 
 	@Test
 	void everyBagContainsEachTetrominoExactlyOnce() {

@@ -24,6 +24,7 @@ public class GameEngine {
 	private final List<Run> runs = new ArrayList<Run>();
 
 	private Penalties penalties;
+	private final Penalties initialPenalties;
 	private Board board;
 	private TPiece piece;
 
@@ -49,7 +50,12 @@ public class GameEngine {
 	}
 
 	public GameEngine(TetrisQueue queue) {
+		this(queue, null);
+	}
+
+	public GameEngine(TetrisQueue queue, Penalties initialPenalties) {
 		this.queue = queue;
+		this.initialPenalties = initialPenalties;
 		reset();
 		newPiece();
 	}
@@ -83,7 +89,7 @@ public class GameEngine {
 			runs.add(new Run(penalties, totalLines));
 		}
 
-		penalties = new Penalties(runs);
+		penalties = runs.isEmpty() && initialPenalties != null ? initialPenalties : new Penalties(runs);
 
 		board = new Board();
 		timeout = INITIAL_TIMEOUT_MS;
