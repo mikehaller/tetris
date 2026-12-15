@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="project" default="default">
+	<target name="default">
+		<jar destfile="html/tetris.jar">
+			<zipfileset dir="bin/">
+				<include name="**/*.class" />
+				<include name="**/*.fnt" />
+				<include name="**/*.png" />
+				<include name="**/*.mod" />
+			</zipfileset>
+		</jar>
+		<signjar alias="tetris" storepass="changeit" keypass="changeit" verbose="true">
+			<fileset dir="html">
+				<include name="tetris.jar" />
+			</fileset>
+		</signjar>
+	</target>
+</project>
