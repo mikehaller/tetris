@@ -1,0 +1,22 @@
+# Maven build output
+target/
+
+# Legacy Eclipse/Ant build output (see build.xml)
+bin/
+html/
+
+# Vendored legacy distributions (excluded from this repo per README)
+lwjgl_applet-2.5/
+*.zip
+
+# Compiled classes / archives
+*.class
+*.jar
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
