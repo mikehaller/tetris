@@ -19,6 +19,19 @@ Sign conventions for mutation (same as Penalties.generative):
 
 Example:
     ./scripts/param-search.py --pop 8 --gens 5 --duration 30
+
+Run sizes (Raspberry Pi 4, 4 cores; wall clock ~ pop*gens*duration/parallel):
+
+    smoke test   --pop 4  --gens 2  --duration 8     (~1 min, script check)
+    short run    --pop 8  --gens 5  --duration 30    (~6 min, direction)
+    long run     --pop 8  --gens 20 --duration 300   (~half a day)
+
+"Long" means: per-lineage durations long enough for deep games (level 10+
+takes minutes at AI speed), enough generations that survivor weights drift
+away from the defaults, and low ranking variance. Watch for the Best
+overall CSV stabilizing and top-survivor lines trending upward across
+generations, then validate the weights with fixed --seed runs against the
+defaults.
 """
 
 import argparse

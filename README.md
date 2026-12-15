@@ -29,7 +29,42 @@ The evaluator scores placements with holes, height, completed rows, high-Y,
 holes-below, new holes plus bumpiness and covered-well depth (weights in
 `Penalties`, tunable via `--weights`); `--lookahead 1` adds a next-piece
 simulation for the top candidates. `scripts/param-search.py` breeds penalty
-weights across parallel lineages.
+weights across parallel lineages (see "Parameter search" below).
+
+## Parameter search
+
+`scripts/param-search.py` evolves the 9 penalty weights across parallel
+game lineages: each generation runs a population of seeded lineages, ranks
+them by best-run lines, then breeds the survivors (per-gene crossover plus
+uniform mutation) into the next generation. Wall clock is roughly
+`pop x gens x duration / parallel` plus JVM startup.
+
+Run sizes on a Raspberry Pi 4 (4 cores):
+
+| kind | example | wall clock | answers |
+|---|---|---|---|
+| smoke test | `--pop 4 --gens 2 --duration 8` | ~1 min | does the script work |
+| short run | `--pop 8 --gens 5 --duration 30` | ~6 min | rough weight direction |
+| long run | `--pop 8 --gens 20 --duration 300 --parallel 4` | ~half a day | real convergence |
+
+What "long" buys:
+
+- **Per-lineage duration** matters for late-game quality: deep games
+  (level 10+) take minutes of wall clock at AI speed, so short lineages
+  mostly measure early-game skill.
+- **Generations** matter because the genetic signal per generation is a
+  noisy scalar (best-run lines); the search needs repeated sampling of the
+  9-weight space before survivor weights drift away from the defaults.
+- **Long durations shrink ranking variance**: with brief lineages the
+  generation ranking is partly luck.
+
+Signs a long run is working: the `Best overall` weights CSV drifts from the
+defaults and stabilizes over the last generations; top-survivor `lines=`
+trend upward generation-over-generation. Validate the result with a fixed
+`--seed` run against the defaults over several seeds (lookahead off).
+
+Note: a long search run has **not** been performed yet — the table above is
+the planned configuration.
 
 The legacy Slick GUI (`src/de/mhaller/tetris/Tetris.java`) and the module
 music player (`ModPlayer.java`, needs the unavailable JModPlayer library)
