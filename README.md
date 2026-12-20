@@ -5,6 +5,11 @@
 LWJGL-based Tetris sandbox (`de.mhaller.tetris`): the game plus a
 `ModPlayer` (AI/mod playback) and a custom bitmap font.
 
+![Mid-game AI demo, level 23 — frame from the 2010 recording](docs/teaser.png)
+
+*Mid-game AI auto-play at level 23 — frame from the author's 2010
+[recording](#reference-recording-2010) (cropped).*
+
 The vendored LWJGL applet distribution (`lwjgl_applet-2.5/`, its `.zip` and
 the `html/` applet jars), compiled `bin/` output and Eclipse files are
 excluded — the legacy Slick GUI and its dependencies are not in this repo.
