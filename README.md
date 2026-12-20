@@ -1,5 +1,7 @@
 # tetris
 
+[![CI](https://github.com/mikehaller/tetris/actions/workflows/ci.yml/badge.svg)](https://github.com/mikehaller/tetris/actions/workflows/ci.yml)
+
 LWJGL-based Tetris sandbox (`de.mhaller.tetris`): the game plus a
 `ModPlayer` (AI/mod playback) and a custom bitmap font.
 
