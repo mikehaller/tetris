@@ -134,7 +134,8 @@ long, session.
 
 > **License:** Apache License 2.0 — see [LICENSE](LICENSE). Legacy assets
 > imported as-is from the ~2010 archive (`tetris.mod` module music, the
-> bitmap font) have not had their provenance independently reviewed.
+> bitmap font) have not had their provenance independently reviewed
+> (tracked in #6 and #7).
 >
 > **Notice:** Unfinished sandbox project, imported as-is from the Smartwerkz
 > "sandboxes" workspace archive (~2010). Not maintained.
