@@ -109,10 +109,12 @@ per piece (once at spawn, once per gravity tick) while the headless
 simulator applies it once — plus the recording covered an unknown, likely
 long, session.
 
+> **License:** Apache License 2.0 — see [LICENSE](LICENSE). Legacy assets
+> imported as-is from the ~2010 archive (`tetris.mod` module music, the
+> bitmap font) have not had their provenance independently reviewed.
+>
 > **Notice:** Unfinished sandbox project, imported as-is from the Smartwerkz
-> "sandboxes" workspace archive (~2010). Not maintained. **Not legally cleared**
-> for reuse or redistribution — it may contain third-party code or material
-> whose licensing has not been reviewed. Private archive copy only.
+> "sandboxes" workspace archive (~2010). Not maintained.
 
 Imported 2026-12-15 from `panatailz/sandboxes/sandboxes/tetris`. The archive
 contained no recoverable VCS history (CVS working-copy metadata only) — this
