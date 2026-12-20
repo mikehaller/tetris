@@ -20,7 +20,8 @@ Sign conventions for mutation (same as Penalties.generative):
 Example:
     ./scripts/param-search.py --pop 8 --gens 5 --duration 30
 
-Run sizes (Raspberry Pi 4, 4 cores; wall clock ~ pop*gens*duration/parallel):
+Run sizes (Raspberry Pi 4, 4 cores; wall clock ~ pop*gens*duration/parallel).
+Default --parallel is 1 (single core); pass --parallel 4 to use all cores:
 
     smoke test   --pop 4  --gens 2  --duration 8     (~1 min, script check)
     short run    --pop 8  --gens 5  --duration 30    (~6 min, direction)
@@ -36,7 +37,6 @@ defaults.
 
 import argparse
 import concurrent.futures
-import os
 import random
 import re
 import subprocess
@@ -97,7 +97,9 @@ def main():
     ap.add_argument("--pop", type=int, default=8, help="population size per generation")
     ap.add_argument("--gens", type=int, default=5, help="number of generations")
     ap.add_argument("--duration", type=float, default=30.0, help="seconds per lineage")
-    ap.add_argument("--parallel", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--parallel", type=int, default=1,
+                    help="concurrent lineage processes (default 1 = single core; "
+                         "raise to use more cores)")
     ap.add_argument("--seed", type=int, default=1, help="base RNG seed for the search itself")
     ap.add_argument("--weights", help="starting weights CSV (default: engine defaults)")
     ap.add_argument("--legacy-demo", action="store_true")

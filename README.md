@@ -37,7 +37,9 @@ weights across parallel lineages (see "Parameter search" below).
 game lineages: each generation runs a population of seeded lineages, ranks
 them by best-run lines, then breeds the survivors (per-gene crossover plus
 uniform mutation) into the next generation. Wall clock is roughly
-`pop x gens x duration / parallel` plus JVM startup.
+`pop x gens x duration / parallel` plus JVM startup. `--parallel`
+defaults to 1 (a single core, one lineage process at a time); pass
+`--parallel 4` on the Pi to use all cores.
 
 Run sizes on a Raspberry Pi 4 (4 cores):
 
