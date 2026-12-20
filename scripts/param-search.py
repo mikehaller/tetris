@@ -44,10 +44,10 @@ import subprocess
 import sys
 
 WEIGHT_ORDER = ["holes", "height", "completedRows", "highY", "boardmass", "holesBelow", "newHoles",
-               "bumpiness", "wellSum"]
-DEFAULT_WEIGHTS = [-3.73, -2.31, 3.60, 2.33, 1.63, -1.0, -1.0, -0.5, -0.5]
+               "bumpiness", "wellSum", "landingWidth", "erosion", "tetris", "tetrisWaste"]
+DEFAULT_WEIGHTS = [-3.73, -2.31, 3.60, 2.33, 1.63, -1.0, -1.0, -0.5, -0.5, 0.5, -0.3, 1.5, -0.8]
 # Mutation direction: -1 = decrement, +1 = increment, 0 = either.
-MUTATION_SIGN = [-1, -1, 1, 1, 1, 0, 0, -1, -1]
+MUTATION_SIGN = [-1, -1, 1, 1, 1, 0, 0, -1, -1, 1, -1, 1, -1]
 
 BEST_LINE_RE = re.compile(r"#0:\s+Lines:\s+(\d+)")
 MAX_LEVEL_RE = re.compile(r"Maximum game level reached:\s+(\d+)")

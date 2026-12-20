@@ -1,5 +1,6 @@
 package de.mhaller.tetris.core;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -26,6 +27,8 @@ public class Statistics {
 	private final int _height;
 	private final int _bumpiness;
 	private final int _wellSum;
+	private final int _landingWidth;
+	private final int _erosion;
 
 	private final boolean[][] hasAt = new boolean[Board.FIELD_HEIGHT][Board.FIELD_WIDTH];
 
@@ -81,6 +84,46 @@ public class Statistics {
 		_numberOfNewHoles = holesAfter - holesBefore;
 		_bumpiness = calculateBumpiness(columnHeights);
 		_wellSum = calculateWellSum(columnHeights);
+
+		// Landing width / erosion (issue #3): the piece is passed at its resting
+		// position (GameEngine drops before constructing Statistics). A footprint
+		// column counts as "landed" when its bottom cell rests directly on the
+		// support below (or the floor); columns whose bottom cell hovers above a
+		// lower support contribute the cavity between them to erosion.
+		int[] pieceBottom = new int[Board.FIELD_WIDTH];
+		int[] supportTop = new int[Board.FIELD_WIDTH];
+		Arrays.fill(pieceBottom, -1);
+		Arrays.fill(supportTop, Board.FIELD_HEIGHT);
+		for (TBlock existing : existingBlocks) {
+			supportTop[existing.x + existing.cellId] = Math.min(supportTop[existing.x + existing.cellId],
+					existing.y + existing.rowId);
+		}
+		for (TBlock block : piece.blocks) {
+			pieceBottom[block.x + block.cellId] = Math.max(pieceBottom[block.x + block.cellId],
+					block.y + block.rowId);
+		}
+		int landingWidth = 0;
+		int erosion = 0;
+		for (int column = 0; column < Board.FIELD_WIDTH; column++) {
+			if (pieceBottom[column] == -1) {
+				continue;
+			}
+			if (pieceBottom[column] == Board.FIELD_HEIGHT - 1) {
+				landingWidth++;
+				continue;
+			}
+			if (supportTop[column] == Board.FIELD_HEIGHT) {
+				continue; // still dropping over an empty column: no cavity yet
+			}
+			int gap = supportTop[column] - pieceBottom[column] - 1;
+			if (gap == 0) {
+				landingWidth++;
+			} else if (gap > 0) {
+				erosion += gap;
+			}
+		}
+		_landingWidth = landingWidth;
+		_erosion = erosion;
 	}
 
 	/** Sum of absolute height differences between adjacent columns. */
@@ -151,6 +194,17 @@ public class Statistics {
 		score += penalties.newHoles * getNumberOfNewHoles();
 		score += penalties.bumpiness * getBumpiness();
 		score += penalties.wellSum * getWellSum();
+		score += penalties.landingWidth * getLandingWidth();
+		score += penalties.erosion * getErosion();
+
+		// Tetris-seeking bias (issue #3): reward real tetris clears, and
+		// penalize spending rows on partial clears while a tetris well is open.
+		int rows = getCompleteRows();
+		if (rows == 4) {
+			score += penalties.tetris;
+		} else if (rows > 0 && getWellSum() >= 4) {
+			score += penalties.tetrisWaste * rows;
+		}
 
 		// score += getAlignedment();
 
@@ -194,6 +248,14 @@ public class Statistics {
 
 	public int getWellSum() {
 		return _wellSum;
+	}
+
+	public int getLandingWidth() {
+		return _landingWidth;
+	}
+
+	public int getErosion() {
+		return _erosion;
 	}
 
 	public int getMove() {

@@ -134,7 +134,7 @@ class GameEngineTest {
 
 	@Test
 	void initialPenaltiesApplyUntilTheFirstGameOver() {
-		Penalties initial = Penalties.parse("-3.73,-2.31,3.60,2.33,1.63,-1.00,-1.00,-0.50,-0.50");
+		Penalties initial = Penalties.parse("-3.73,-2.31,3.60,2.33,1.63,-1.00,-1.00,-0.50,-0.50,0.50,-0.30,1.50,-0.80");
 		GameEngine engine = iPieceEngine(new RandomBagQueue(new java.util.Random(1L)), initial);
 
 		assertEquals(initial.toCsv(), engine.getPenalties().toCsv());

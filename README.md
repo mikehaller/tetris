@@ -3,7 +3,8 @@
 [![CI](https://github.com/mikehaller/tetris/actions/workflows/ci.yml/badge.svg)](https://github.com/mikehaller/tetris/actions/workflows/ci.yml)
 
 LWJGL-based Tetris sandbox (`de.mhaller.tetris`): the game plus a
-`ModPlayer` (AI/mod playback) and a custom bitmap font.
+`ModPlayer` (AI/mod playback) and a custom bitmap font. Watch the 2010
+AI auto-play demo: <https://youtu.be/zgr7mQhcQTw>
 
 ![Mid-game AI demo, level 23 — frame from the 2010 recording](docs/teaser.png)
 
@@ -33,7 +34,8 @@ java -jar target/tetris-1.0.0-SNAPSHOT.jar
 ```
 
 The evaluator scores placements with holes, height, completed rows, high-Y,
-holes-below, new holes plus bumpiness and covered-well depth (weights in
+holes-below, new holes plus bumpiness, covered-well depth, landing width,
+erosion and a tetris-seeking bonus (13 weights in
 `Penalties`, tunable via `--weights`); `--lookahead 1` adds a next-piece
 simulation for the top candidates. `scripts/param-search.py` breeds penalty
 weights across parallel lineages (see "Parameter search" below).
@@ -79,6 +81,27 @@ The legacy Slick GUI (`src/de/mhaller/tetris/Tetris.java`) and the module
 music player (`ModPlayer.java`, needs the unavailable JModPlayer library)
 are kept untouched as archive sources and are **not** part of the Maven
 build; the old Ant `build.xml` is likewise legacy-only.
+
+## History
+
+### December 2026 — cleanup and modernization
+
+The ~2010 Smartwerkz sandbox was imported as-is (single commit, no
+recoverable VCS history), then cleaned up and extended with the help of
+**Qwen4-35b-a3b** and **pi.dev**:
+
+- Dependency-free core extracted into `de.mhaller.tetris.core` with a Maven
+  build, 40 unit tests and a headless CLI simulator; legacy Slick GUI and
+  Ant build kept untouched as archive sources.
+- Strategy handicaps fixed (issue #1): off-by-one board bounds, height noise
+  on empty columns, illegal placements scored.
+- `--legacy-demo` mode replicating the 2010 GUI demo turn (issue #2), plus
+  seedable RNG and a parallel penalty-weight search (issue #4).
+- Evaluator upgraded (issue #3): bumpiness, covered wells, landing width,
+  erosion, tetris-seeking bias and optional next-piece lookahead; 60s runs
+  went from best runs of ~12 lines / level 3-4 to ~20-35 lines / level 5-10.
+- Apache-2.0 license, GitHub Actions CI, teaser screenshot from the 2010
+  recording.
 
 ## Reference recording (2010)
 

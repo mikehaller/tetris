@@ -29,6 +29,12 @@ public class Penalties {
 	public float bumpiness = -0.5f;
 	public float wellSum = -0.5f;
 
+	/** Issue #3: stable wide landings, overhang cavities, tetris-seeking bias. */
+	public float landingWidth = 0.5f;
+	public float erosion = -0.3f;
+	public float tetris = 1.5f;
+	public float tetrisWaste = -0.8f;
+
 	public Penalties() {
 	}
 
@@ -54,28 +60,40 @@ public class Penalties {
 		this.wellSum = wellSum;
 	}
 
+	public Penalties(float holes, float height, float completedRows, float highY, float boardmass,
+			float holesBelow, float newHoles, float bumpiness, float wellSum, float landingWidth, float erosion,
+			float tetris, float tetrisWaste) {
+		this(holes, height, completedRows, highY, boardmass, holesBelow, newHoles, bumpiness, wellSum);
+		this.landingWidth = landingWidth;
+		this.erosion = erosion;
+		this.tetris = tetris;
+		this.tetrisWaste = tetrisWaste;
+	}
+
 	/** Seed the genetic operator RNG for reproducible runs. */
 	public static void setRandomSeed(long seed) {
 		random = new Random(seed);
 	}
 
-	/** Weights as CSV, in the order holes,height,completedRows,highY,boardmass,holesBelow,newHoles,bumpiness,wellSum. */
+	/** Weights as CSV, in the order holes,height,completedRows,highY,boardmass,holesBelow,newHoles,bumpiness,wellSum,landingWidth,erosion,tetris,tetrisWaste. */
 	public String toCsv() {
-		return String.format("%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f", holes, height, completedRows, highY,
-				boardmass, holesBelow, newHoles, bumpiness, wellSum);
+		return String.format(
+				"%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f",
+				holes, height, completedRows, highY, boardmass, holesBelow, newHoles, bumpiness, wellSum,
+				landingWidth, erosion, tetris, tetrisWaste);
 	}
 
 	/** Parse {@link #toCsv()} output. */
 	public static Penalties parse(String csv) {
 		String[] parts = csv.split(",");
-		if (parts.length != 9) {
-			throw new IllegalArgumentException("Expected 9 comma-separated weights: " + csv);
+		if (parts.length != 13) {
+			throw new IllegalArgumentException("Expected 13 comma-separated weights: " + csv);
 		}
-		float[] w = new float[9];
-		for (int i = 0; i < 9; i++) {
+		float[] w = new float[13];
+		for (int i = 0; i < 13; i++) {
 			w[i] = Float.parseFloat(parts[i].trim());
 		}
-		return new Penalties(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8]);
+		return new Penalties(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11], w[12]);
 	}
 
 	private void generative(List<Run> runs) {
@@ -97,6 +115,10 @@ public class Penalties {
 			newHoles = random.nextBoolean() ? first.newHoles : second.newHoles;
 			bumpiness = random.nextBoolean() ? first.bumpiness : second.bumpiness;
 			wellSum = random.nextBoolean() ? first.wellSum : second.wellSum;
+			landingWidth = random.nextBoolean() ? first.landingWidth : second.landingWidth;
+			erosion = random.nextBoolean() ? first.erosion : second.erosion;
+			tetris = random.nextBoolean() ? first.tetris : second.tetris;
+			tetrisWaste = random.nextBoolean() ? first.tetrisWaste : second.tetrisWaste;
 		}
 
 		if (random.nextBoolean()) {
@@ -127,13 +149,26 @@ public class Penalties {
 		if (random.nextBoolean()) {
 			wellSum -= random.nextFloat();
 		}
+		if (random.nextBoolean()) {
+			landingWidth += random.nextFloat();
+		}
+		if (random.nextBoolean()) {
+			erosion -= random.nextFloat();
+		}
+		if (random.nextBoolean()) {
+			tetris += random.nextFloat();
+		}
+		if (random.nextBoolean()) {
+			tetrisWaste -= random.nextFloat();
+		}
 	}
 
 	@Override
 	public String toString() {
 		return String.format(
 				"[Holes:%.2f Height:%.2f Completion:%.2f HighY:%.2f Boardmass:%.2f HolesBelow:%.2f NewHoles:%.2f"
-						+ " Bumpiness:%.2f WellSum:%.2f]",
-				holes, height, completedRows, highY, boardmass, holesBelow, newHoles, bumpiness, wellSum);
+						+ " Bumpiness:%.2f WellSum:%.2f Landing:%.2f Erosion:%.2f Tetris:%.2f TetrisWaste:%.2f]",
+				holes, height, completedRows, highY, boardmass, holesBelow, newHoles, bumpiness, wellSum,
+				landingWidth, erosion, tetris, tetrisWaste);
 	}
 }

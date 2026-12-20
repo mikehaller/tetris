@@ -26,6 +26,10 @@ class PenaltiesTest {
 		assertTrue(inRangeAbove(penalties.boardmass, 1.63f));
 		assertTrue(inRangeBelow(penalties.bumpiness, -0.5f));
 		assertTrue(inRangeBelow(penalties.wellSum, -0.5f));
+		assertTrue(inRangeAbove(penalties.landingWidth, 0.5f));
+		assertTrue(inRangeBelow(penalties.erosion, -0.3f));
+		assertTrue(inRangeAbove(penalties.tetris, 1.5f));
+		assertTrue(inRangeBelow(penalties.tetrisWaste, -0.8f));
 	}
 
 	@Test
@@ -50,7 +54,9 @@ class PenaltiesTest {
 	void toStringMentionsAllWeights() {
 		String s = new Penalties().toString();
 		assertTrue(s.contains("Holes") && s.contains("Height") && s.contains("Completion") && s.contains("HighY")
-				&& s.contains("Boardmass") && s.contains("HolesBelow") && s.contains("NewHoles"));
+				&& s.contains("Boardmass") && s.contains("HolesBelow") && s.contains("NewHoles")
+				&& s.contains("Bumpiness") && s.contains("WellSum") && s.contains("Landing")
+				&& s.contains("Erosion") && s.contains("Tetris"));
 	}
 
 	@Test
@@ -65,6 +71,10 @@ class PenaltiesTest {
 		assertEquals(original.boardmass, parsed.boardmass, 1e-4f);
 		assertEquals(original.holesBelow, parsed.holesBelow, 1e-4f);
 		assertEquals(original.newHoles, parsed.newHoles, 1e-4f);
+		assertEquals(original.landingWidth, parsed.landingWidth, 1e-4f);
+		assertEquals(original.erosion, parsed.erosion, 1e-4f);
+		assertEquals(original.tetris, parsed.tetris, 1e-4f);
+		assertEquals(original.tetrisWaste, parsed.tetrisWaste, 1e-4f);
 	}
 
 	@Test

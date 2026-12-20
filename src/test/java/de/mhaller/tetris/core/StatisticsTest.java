@@ -55,6 +55,10 @@ class StatisticsTest {
 		penalties.newHoles = 0;
 		penalties.bumpiness = 0;
 		penalties.wellSum = 0;
+		penalties.landingWidth = 0;
+		penalties.erosion = 0;
+		penalties.tetris = 0;
+		penalties.tetrisWaste = 0;
 
 		Board board = new Board();
 		for (int x = 0; x < 8; x++) {
@@ -106,6 +110,98 @@ class StatisticsTest {
 		// Edge columns are never covered.
 		int[] edges = { 9, 0, 0, 0, 0, 0, 0, 0, 0, 3 };
 		assertEquals(0, Statistics.calculateWellSum(edges));
+	}
+
+	@Test
+	void landingWidthAndErosionFeatures() {
+		// Column 0 supported at row 26, column 1 only at row 28; a horizontal
+		// I piece resting at row 25 lands on column 0 and spans a 2-cell cavity
+		// over column 1. Columns 2+3 have no support (still over the floor).
+		Board board = new Board();
+		for (int row = 26; row < 30; row++) {
+			board.lockBlock(0, row, 0, 0);
+		}
+		for (int row = 28; row < 30; row++) {
+			board.lockBlock(1, row, 0, 0);
+		}
+		TPiece piece = Tetrominos.create(Tetrominos.I, 0, 24); // blocks at row 25, cols 0..3
+
+		Statistics stats = new Statistics(new Penalties(), 0, 0, board.getSettledBlocks(), piece);
+
+		assertEquals(1, stats.getLandingWidth());
+		assertEquals(2, stats.getErosion());
+
+		// Flat board: a resting O piece lands on both columns, no erosion.
+		Board flat = new Board();
+		for (int x = 0; x < 10; x++) {
+			flat.lockBlock(x, 29, 0, 0);
+		}
+		Statistics flatStats = new Statistics(new Penalties(), 0, 0, flat.getSettledBlocks(),
+				Tetrominos.create(Tetrominos.O, 4, 28));
+		assertEquals(2, flatStats.getLandingWidth());
+		assertEquals(0, flatStats.getErosion());
+	}
+
+	@Test
+	void tetrisSeekingBias() {
+		// Vertical I piece in a 4-deep well between two towers: a real tetris.
+		// All other weights zeroed so the score is exactly the tetris bonus.
+		TPiece verticalI = Tetrominos.create(Tetrominos.I, 0, 0).rotateClockwise();
+		int col = verticalI.blocks.get(0).x + verticalI.blocks.get(0).cellId;
+		int topRow = Integer.MAX_VALUE;
+		int bottomRow = Integer.MIN_VALUE;
+		for (TBlock block : verticalI.blocks) {
+			topRow = Math.min(topRow, block.y + block.rowId);
+			bottomRow = Math.max(bottomRow, block.y + block.rowId);
+		}
+
+		Penalties penalties = new Penalties();
+		penalties.holes = 0;
+		penalties.height = 0;
+		penalties.completedRows = 0;
+		penalties.highY = 0;
+		penalties.holesBelow = 0;
+		penalties.newHoles = 0;
+		penalties.bumpiness = 0;
+		penalties.wellSum = 0;
+		penalties.landingWidth = 0;
+		penalties.erosion = 0;
+		penalties.tetris = 10;
+		penalties.tetrisWaste = -10;
+
+		Board board = new Board();
+		for (int row = topRow; row <= bottomRow; row++) {
+			for (int c = 0; c < Board.FIELD_WIDTH; c++) {
+				if (c != col) {
+					board.lockBlock(c, row, 0, 0);
+				}
+			}
+		}
+
+		Statistics stats = new Statistics(penalties, 0, 0, board.getSettledBlocks(), verticalI);
+		assertEquals(4, stats.getCompleteRows());
+		assertEquals(10, stats.getScore());
+
+		// Partial clear (2 rows) while a deep well (>= 4) is open: the waste
+		// penalty applies per cleared row instead of the tetris bonus.
+		Board deep = new Board();
+		for (int row = 23; row < 30; row++) {
+			for (int c = 0; c < Board.FIELD_WIDTH; c++) {
+				if (c == 7 || c == 9) {
+					deep.lockBlock(c, row, 0, 0);
+				}
+			}
+		}
+		for (int row = 28; row < 30; row++) {
+			for (int c = 0; c < 7; c++) {
+				deep.lockBlock(c, row, 0, 0);
+			}
+		}
+		Statistics waste = new Statistics(penalties, 0, 0, deep.getSettledBlocks(),
+				Tetrominos.create(Tetrominos.O, 8, 28));
+		assertEquals(2, waste.getCompleteRows());
+		assertTrue(waste.getWellSum() >= 4);
+		assertEquals(-20, waste.getScore());
 	}
 
 	@Test
